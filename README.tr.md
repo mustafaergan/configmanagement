@@ -15,7 +15,10 @@ Kaynak depo yalnızca okunur; yazma hedefi deponun içinde olamaz.
 
 ## Diğer editörler
 
-Aynı araç **VS Code** ([`vscode/`](vscode/README.md), TypeScript, Java gerekmez) ve **Eclipse** (`eclipse/`,
+Aynı araç **VS Code**
+([Marketplace](https://marketplace.visualstudio.com/items?itemName=optona.mydebug-config-management), [`vscode/`](vscode/README.md),
+TypeScript, Java gerekmez) ve **Eclipse**
+([Eclipse Marketplace](https://marketplace.eclipse.org/content/mydebug-config-management), `eclipse/`,
 Tycho ile derlenir, `core` kütüphanesini içine alır; kurulum için güncelleme sitesi
 `https://mustafaergan.github.io/configmanagement/eclipse/`, Java 21 gerekir) için de var. Derleme:
 

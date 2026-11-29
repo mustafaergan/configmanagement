@@ -13,6 +13,14 @@ Kaynak depo yalnızca okunur; yazma hedefi deponun içinde olamaz.
 
 ![Her ayar kaynağıyla birlikte](docs/screenshots/1-resolved.png)
 
+## Diğer editörler
+
+Aynı araç **VS Code** ([`vscode/`](vscode/README.md), TypeScript, Java gerekmez) ve **Eclipse** (`eclipse/`,
+Tycho ile derlenir, `core` kütüphanesini içine alır) için de var. Derleme:
+
+    cd vscode && npm install && npm run compile && npm test && npm run package
+    ./gradlew :core:jar && cd eclipse && mvn clean verify   # güncelleme sitesi eclipse/*.site/target altında
+
 ## Beklenen depo düzeni
 
     <kök>/<ortam>/<common>/*      ortak dosyalar

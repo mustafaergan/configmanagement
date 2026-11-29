@@ -98,7 +98,7 @@ class ConfigPanel(private val project: Project) : JPanel(BorderLayout()) {
         }
         val table = JBTable(model).apply {
             autoCreateRowSorter = true
-            emptyText.text = "Select an environment and an instance, then click \"Resolve and Write\""
+            emptyText.text = "Pick an environment and instance, then Resolve and Write"
         }
         add(top, BorderLayout.NORTH)
         add(JBScrollPane(table), BorderLayout.CENTER)

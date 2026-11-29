@@ -177,7 +177,13 @@ class SettingsDiffDialog(project: Project, heading: String, rows: List<SettingsD
         rows.forEach { model.addRow(arrayOf(it.key, it.before ?: "-", it.after ?: "-", it.kind)) }
         return JPanel(BorderLayout(0, JBUI.scale(6))).apply {
             add(JBLabel(heading), BorderLayout.NORTH)
-            add(JBScrollPane(JBTable(model)), BorderLayout.CENTER)
+            val table = JBTable(model)
+            // The setting name is the longest cell; the kind column only holds one short word.
+            table.columnModel.getColumn(0).preferredWidth = JBUI.scale(330)
+            table.columnModel.getColumn(1).preferredWidth = JBUI.scale(200)
+            table.columnModel.getColumn(2).preferredWidth = JBUI.scale(200)
+            table.columnModel.getColumn(3).preferredWidth = JBUI.scale(90)
+            add(JBScrollPane(table), BorderLayout.CENTER)
             preferredSize = Dimension(JBUI.scale(820), JBUI.scale(420))
         }
     }

@@ -1,0 +1,274 @@
+{
+  "name": "mydebug-config-management",
+  "displayName": "MyDebug Config Management",
+  "description": "Pick an environment and an instance from a config repository, fill {{KEY}} placeholders from a PAM vault or manual values, preview and write the result to a target folder.",
+  "version": "0.2.0",
+  "publisher": "optona",
+  "license": "Apache-2.0",
+  "icon": "images/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mustafaergan/configmanagement"
+  },
+  "homepage": "https://mustafaergan.github.io/configmanagement/",
+  "bugs": {
+    "url": "https://github.com/mustafaergan/configmanagement/issues"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "config",
+    "configuration",
+    "placeholders",
+    "vault",
+    "secrets",
+    "environment"
+  ],
+  "activationEvents": [
+    "onDebugResolve:java"
+  ],
+  "main": "./out/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "The extension runs git in the configured repository and writes files to the configured target folder."
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "mydebugConfig",
+          "title": "MyDebug Config",
+          "icon": "media/view.svg"
+        }
+      ]
+    },
+    "views": {
+      "mydebugConfig": [
+        {
+          "type": "webview",
+          "id": "mydebugConfig.view",
+          "name": "MyDebug Config"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "mydebugConfig.show",
+        "title": "MyDebug Config: Show"
+      },
+      {
+        "command": "mydebugConfig.select",
+        "title": "MyDebug Config: Select Environment and Instance"
+      },
+      {
+        "command": "mydebugConfig.resolveAndWrite",
+        "title": "MyDebug Config: Resolve and Write"
+      },
+      {
+        "command": "mydebugConfig.resolveWithoutPam",
+        "title": "MyDebug Config: Resolve Without PAM"
+      },
+      {
+        "command": "mydebugConfig.refetch",
+        "title": "MyDebug Config: Refetch from PAM"
+      },
+      {
+        "command": "mydebugConfig.refreshBranch",
+        "title": "MyDebug Config: Refresh / Switch Branch"
+      },
+      {
+        "command": "mydebugConfig.openOutput",
+        "title": "MyDebug Config: Open Output Folder"
+      },
+      {
+        "command": "mydebugConfig.testConnection",
+        "title": "MyDebug Config: Test Connection / Check Values"
+      },
+      {
+        "command": "mydebugConfig.toggleShowValues",
+        "title": "MyDebug Config: Toggle Show Values"
+      },
+      {
+        "command": "mydebugConfig.setVaultUrl",
+        "title": "MyDebug Config: Set Vault URL"
+      },
+      {
+        "command": "mydebugConfig.setManualValues",
+        "title": "MyDebug Config: Set Manual Values"
+      },
+      {
+        "command": "mydebugConfig.clearSecrets",
+        "title": "MyDebug Config: Clear Stored Secrets"
+      }
+    ],
+    "configuration": {
+      "title": "MyDebug Config Management",
+      "properties": {
+        "mydebugConfig.valuesSource": {
+          "type": "string",
+          "enum": [
+            "vault",
+            "manual"
+          ],
+          "enumDescriptions": [
+            "PAM vault: one HTTP GET to the address stored with \"MyDebug Config: Set Vault URL\".",
+            "Manual JSON: the JSON object stored with \"MyDebug Config: Set Manual Values\" is used instead of the vault."
+          ],
+          "default": "vault",
+          "scope": "application",
+          "order": 0,
+          "description": "Values come from: PAM vault or Manual JSON. The vault URL and the manual values hold secrets, so they are kept in the VS Code secret storage and never in a settings file."
+        },
+        "mydebugConfig.dataField": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "order": 1,
+          "description": "Data field name: the response field holding the key→value map. If left empty, the root of the response is used."
+        },
+        "mydebugConfig.connectTimeoutMs": {
+          "type": "integer",
+          "default": 5000,
+          "minimum": 1,
+          "scope": "application",
+          "order": 2,
+          "description": "Connect timeout (ms)."
+        },
+        "mydebugConfig.readTimeoutMs": {
+          "type": "integer",
+          "default": 15000,
+          "minimum": 1,
+          "scope": "application",
+          "order": 3,
+          "description": "Read timeout (ms)."
+        },
+        "mydebugConfig.cacheMinutes": {
+          "type": "integer",
+          "default": 25,
+          "minimum": 0,
+          "scope": "application",
+          "order": 4,
+          "description": "Cache duration (min). Vault values are kept in memory for this long; 0 turns the cache off. The cache is not reset when the branch changes."
+        },
+        "mydebugConfig.truststore": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "order": 5,
+          "description": "Truststore file: a PEM certificate file (.pem, .crt, .cer) with a custom CA. Only needed if you get a certificate error. May be left empty."
+        },
+        "mydebugConfig.rootFolder": {
+          "type": "string",
+          "default": "",
+          "order": 10,
+          "description": "Root folder of the config repository (<root>/<environment>/<common> and <root>/<environment>/<instance>). It is only ever read. A relative path is resolved against the first workspace folder."
+        },
+        "mydebugConfig.excludedFolders": {
+          "type": "string",
+          "default": ".git, .idea",
+          "order": 11,
+          "description": "Excluded folders, comma-separated. These folders never appear in the environment list. Folders starting with \".\" and empty folders are skipped anyway."
+        },
+        "mydebugConfig.commonFolder": {
+          "type": "string",
+          "default": "common",
+          "order": 12,
+          "description": "Common folder name."
+        },
+        "mydebugConfig.applicationFolder": {
+          "type": "string",
+          "default": "",
+          "order": 13,
+          "description": "Application folder. Files are written to <application folder>/<config sub-path>. The write target cannot be inside the root folder."
+        },
+        "mydebugConfig.configSubPath": {
+          "type": "string",
+          "default": "",
+          "order": 14,
+          "description": "Config sub-path under the application folder."
+        },
+        "mydebugConfig.jvmProperty": {
+          "type": "string",
+          "default": "app.dir",
+          "order": 15,
+          "description": "JVM property name. Added as -D<name>=<application folder> when a Java launch uses --config. If left empty, nothing is added."
+        },
+        "mydebugConfig.protectedPatterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "order": 16,
+          "description": "Protected files: file names or patterns (* and ? are allowed, for example log4j2*, *.bak). A protected file is never opened and never written."
+        },
+        "mydebugConfig.overrides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "description": "KEY"
+              },
+              "value": {
+                "type": "string",
+                "description": "VALUE"
+              },
+              "file": {
+                "type": "string",
+                "description": "FILE (empty = all)"
+              }
+            },
+            "required": [
+              "key",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          "default": [],
+          "order": 17,
+          "description": "Override table: key-level overrides of KEY=VALUE lines. If \"file\" is empty, the key is looked up in all non-XML files."
+        },
+        "mydebugConfig.overridesFile": {
+          "type": "string",
+          "default": "",
+          "order": 18,
+          "description": "Overrides file: KEY=VALUE lines. Takes priority over the table."
+        },
+        "mydebugConfig.addIfMissing": {
+          "type": "boolean",
+          "default": false,
+          "order": 19,
+          "description": "Append override keys that are not in the files (\"add if missing\")."
+        },
+        "mydebugConfig.backup": {
+          "type": "boolean",
+          "default": true,
+          "order": 20,
+          "description": "Create a .bak-{date} backup before writing."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "test": "npm run compile && node --test test/core.test.js",
+    "test:ide": "node test/run-ide.js",
+    "vscode:prepublish": "npm run compile",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.0.0",
+    "typescript": "^5.4.0"
+  }
+}

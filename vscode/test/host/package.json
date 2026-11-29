@@ -1,0 +1,11 @@
+{
+  "name": "mydebug-config-test-host",
+  "displayName": "MyDebug Config Management - end-to-end test host",
+  "description": "An empty extension: VS Code needs a development extension to run test/ide.js against the installed .vsix.",
+  "version": "0.0.1",
+  "publisher": "optona",
+  "private": true,
+  "engines": {
+    "vscode": "^1.90.0"
+  }
+}

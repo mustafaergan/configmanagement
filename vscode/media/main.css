@@ -1,0 +1,217 @@
+html, body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    color: var(--vscode-foreground);
+    font-family: var(--vscode-font-family);
+    font-size: var(--vscode-font-size);
+}
+
+body.view {
+    display: flex;
+    flex-direction: column;
+}
+
+body.panel {
+    padding: 12px 16px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+.bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    padding: 4px 10px;
+}
+
+.gap {
+    width: 8px;
+}
+
+button {
+    color: var(--vscode-button-secondaryForeground);
+    background: var(--vscode-button-secondaryBackground);
+    border: 1px solid var(--vscode-button-border, transparent);
+    border-radius: 2px;
+    padding: 3px 10px;
+    font: inherit;
+    cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+    background: var(--vscode-button-secondaryHoverBackground);
+}
+
+button.primary {
+    color: var(--vscode-button-foreground);
+    background: var(--vscode-button-background);
+}
+
+button.primary:hover:not(:disabled) {
+    background: var(--vscode-button-hoverBackground);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+button:focus-visible, select:focus-visible, input:focus-visible, tr:focus-visible {
+    outline: 1px solid var(--vscode-focusBorder);
+    outline-offset: -1px;
+}
+
+select {
+    color: var(--vscode-dropdown-foreground);
+    background: var(--vscode-dropdown-background);
+    border: 1px solid var(--vscode-dropdown-border, transparent);
+    border-radius: 2px;
+    padding: 2px 4px;
+    font: inherit;
+    min-width: 90px;
+}
+
+label.check {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+}
+
+.status {
+    padding: 0 10px 4px 10px;
+    min-height: 1.3em;
+    color: var(--vscode-descriptionForeground);
+}
+
+.scroll {
+    flex: 1;
+    overflow: auto;
+    min-height: 60px;
+    border-top: 1px solid var(--vscode-panel-border, transparent);
+}
+
+body.panel .scroll {
+    border: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, transparent));
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th {
+    position: sticky;
+    top: 0;
+    text-align: left;
+    font-weight: 600;
+    white-space: nowrap;
+    padding: 3px 10px;
+    background: var(--vscode-keybindingTable-headerBackground, var(--vscode-editorWidget-background));
+    border-bottom: 1px solid var(--vscode-panel-border, transparent);
+    user-select: none;
+}
+
+th.sortable {
+    cursor: pointer;
+}
+
+td {
+    padding: 2px 10px;
+    white-space: pre;
+    vertical-align: top;
+}
+
+td.value, td.wrap {
+    font-family: var(--vscode-editor-font-family);
+    font-size: var(--vscode-editor-font-size);
+}
+
+tbody tr:nth-child(even) {
+    background: var(--vscode-keybindingTable-rowsBackground, transparent);
+}
+
+tbody tr:hover {
+    background: var(--vscode-list-hoverBackground);
+}
+
+tr.clickable {
+    cursor: pointer;
+}
+
+.empty {
+    padding: 18px 10px;
+    text-align: center;
+    color: var(--vscode-descriptionForeground);
+}
+
+.src-REPO {
+    color: var(--vscode-descriptionForeground);
+}
+
+.src-PAM {
+    color: var(--vscode-charts-green, inherit);
+}
+
+.src-PAM_MISSING {
+    color: var(--vscode-errorForeground);
+}
+
+.src-TABLE, .src-LOCAL {
+    color: var(--vscode-charts-blue, inherit);
+}
+
+.st-WRITE, .kind-CHANGED {
+    color: var(--vscode-gitDecoration-modifiedResourceForeground, inherit);
+}
+
+.st-UNCHANGED, .st-PROTECTED {
+    color: var(--vscode-descriptionForeground);
+}
+
+.kind-ADDED {
+    color: var(--vscode-gitDecoration-addedResourceForeground, inherit);
+}
+
+.kind-REMOVED {
+    color: var(--vscode-gitDecoration-deletedResourceForeground, inherit);
+}
+
+.head, .foot {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.head > div, .foot > div {
+    white-space: pre-wrap;
+}
+
+.head {
+    padding-bottom: 8px;
+}
+
+.foot {
+    padding-top: 8px;
+}
+
+.warn {
+    color: var(--vscode-editorWarning-foreground, var(--vscode-errorForeground));
+    white-space: pre-wrap;
+}
+
+.hint {
+    color: var(--vscode-descriptionForeground);
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    padding-top: 10px;
+}

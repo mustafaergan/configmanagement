@@ -1,0 +1,53 @@
+<idea-plugin>
+  <id>com.optona.configmanagement</id>
+  <name>MyDebug Config Management</name>
+  <vendor>Optona</vendor>
+  <description><![CDATA[
+    <p>Picks an environment and an instance from a config repository, collects the matching files,
+    fills their placeholders from a PAM vault and writes the result to a target folder.
+    The source repository is only ever read. Configure it under
+    <b>Settings | Tools | MyDebug Config Management</b>.</p>
+    <ul>
+      <li>Pick an environment and an instance from a config repository; common and instance files are collected.</li>
+      <li><code>{{KEY}}</code> placeholders are filled from a PAM vault with a single request.</li>
+      <li>Protected files are never opened or written.</li>
+      <li>Key-level overrides from a table or an overrides file.</li>
+      <li>Preview with diff before anything is written, with an optional backup.</li>
+      <li>Byte-exact output that preserves CRLF/LF line endings.</li>
+      <li>Run-configuration integration via <code>--config env[:instance]</code>.</li>
+      <li>Branch switching with a settings diff.</li>
+    </ul>
+  ]]></description>
+
+  <depends>com.intellij.modules.platform</depends>
+  <depends>com.intellij.modules.java</depends>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <applicationConfigurable
+        parentId="tools" id="com.optona.configmanagement.settings"
+        displayName="MyDebug Config Management"
+        instance="com.optona.configmanagement.PamSettingsConfigurable"/>
+    <projectConfigurable
+        parentId="com.optona.configmanagement.settings" id="com.optona.configmanagement.repo"
+        displayName="Repository and Target"
+        instance="com.optona.configmanagement.RepoConfigurable"/>
+
+    <runConfigurationExtension implementation="com.optona.configmanagement.ConfigRunExtension"/>
+
+    <toolWindow id="MyDebug Config" anchor="bottom"
+                factoryClass="com.optona.configmanagement.ConfigToolWindowFactory"/>
+
+    <notificationGroup id="MyDebug Config Management" displayType="BALLOON"/>
+  </extensions>
+
+  <actions>
+    <action id="MyDebugConfig.Refresh"
+            class="com.optona.configmanagement.RefreshAndSwitchBranchAction"
+            text="MyDebug Config: Refresh / Switch Branch">
+      <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt Q"/>
+    </action>
+    <action id="MyDebugConfig.TestPam"
+            class="com.optona.configmanagement.TestPamConnectionAction"
+            text="MyDebug Config: Test PAM Connection"/>
+  </actions>
+</idea-plugin>

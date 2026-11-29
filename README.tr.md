@@ -1,0 +1,59 @@
+# MyDebug Config Management
+
+Uygulamayı yerelde çalıştırırken okuduğu config klasörünü hazırlayan IntelliJ IDEA eklentisi (ve küçük bir komut
+satırı aracı).
+
+Bir config deposundan **ortam** ve **sunucu** seçersiniz; eklenti ilgili dosyaları toplar, `{{ANAHTAR}}` yer
+tutucularını PAM kasasından doldurur, yerel ezmelerinizi uygular ve sonucu hedef klasöre yazar.
+Kaynak depo yalnızca okunur; yazma hedefi deponun içinde olamaz.
+
+[English](README.md)
+
+## Beklenen depo düzeni
+
+    <kök>/<ortam>/<common>/*      ortak dosyalar
+    <kök>/<ortam>/<sunucu>/*      sunucuya özel dosyalar (aynı ad iki yerde varsa bu kazanır)
+
+Çıktı düzdür: `<uygulama klasörü>/<config alt yolu>/<dosya>`.
+Hiçbir şey koda gömülü değildir: kök klasör, hariç klasörler, hedef yol ve JVM özelliği adı ayarlardan gelir.
+
+## Özellikler
+
+- **Kasaya tek istek** — farklı yer tutucuların hepsi tek GET ile çözülür, ayarlanabilir süre önbellekte tutulur.
+- **Korumalı dosyalar** — korumalı dosya hiç açılmaz, hiç yazılmaz; elle düzenlediğiniz yerel dosyalar korunur.
+- **Ezmeler** — tablodan ya da `KEY=VALUE` dosyasından anahtar bazlı ezme; bilinmeyen anahtar sessizce eklenmez,
+  uyarı verilir.
+- **Önce önizleme** — onaylamadan hiçbir şey yazılmaz; satıra çift tıklayınca mevcut dosyayla fark açılır.
+- **Bayt düzeyinde çıktı** — yalnızca eşleşen `{{...}}` aralığı ve ezilen değerler değişir. CRLF/LF, girinti ve satır
+  sonu boşlukları korunur, BOM eklenmez, XML dosyaları ayrıştırılmaz. Dosya önce geçici dosyaya yazılır, yerine
+  taşınır ve geri okunarak doğrulanır.
+- **Eksik anahtar görünür kalır** — kasada olmayan (ya da boş) anahtar boş yazılmaz, yer tutucu olarak kalır.
+- **Çalıştırma yapılandırmaları** — program argümanlarına `--config dev` ya da `--config dev:dev02` ekleyin
+  (isteğe bağlı `--no-pam`, `--refresh`). Config yazılır, `-D<özellik>=<uygulama klasörü>` eklenir ve bu argümanlar
+  uygulamaya geçmeden temizlenir.
+- **Branch** — fetch, aramalı listeden branch seçimi ve iki branch arasında değişen ayarların listesi.
+
+Öncelik: korumalı dosya (hiç açılmaz) → depo değeri → kasa → ezme tablosu → ezme dosyası.
+
+## Kullanım
+
+1. *Settings | Tools | MyDebug Config Management*: kasa adresi (token dahil, tek parça), veri alanı adı, zaman
+   aşımları, önbellek. *Test Connection* gelen anahtar adlarını listeler.
+2. *Settings | Tools | MyDebug Config Management | Repository and Target*: kök klasör (ya da Git adresi ve indirme
+   yeri), hariç klasörler, uygulama klasörü, config alt yolu, JVM özelliği adı, korumalı dosyalar, ezmeler.
+3. *MyDebug Config* araç penceresi: ortam ve sunucu seçip *Resolve and Write*.
+
+## Derleme
+
+    ./gradlew :core:test            # çekirdek testleri
+    ./gradlew :plugin:buildPlugin   # plugin/build/distributions/configmanagement-<sürüm>.zip
+    ./gradlew :plugin:verifyPlugin  # en eski desteklenen ve yerel IDE'ye karşı Plugin Verifier
+    ./gradlew :core:installDist     # core/build/install/mydebug-config/bin/mydebug-config
+
+Derlemek için JDK 21 gerekir. IntelliJ IDEA 2025.1 ve sonrasıyla uyumludur.
+
+Kurulum: *Settings | Plugins | ⚙ | Install Plugin from Disk…* ile zip dosyasını seçin.
+
+## Lisans
+
+Apache-2.0

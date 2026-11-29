@@ -1,0 +1,3 @@
+# Copied in at build time (core jar from Gradle, kotlin-stdlib and gson from Maven Central).
+lib/
+bin/

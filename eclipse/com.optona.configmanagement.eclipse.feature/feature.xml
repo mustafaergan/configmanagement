@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feature
+      id="com.optona.configmanagement.eclipse.feature"
+      label="MyDebug Config Management"
+      version="0.2.0.qualifier"
+      provider-name="Optona">
+
+   <description url="https://github.com/mustafaergan/configmanagement">
+      Picks an environment and an instance from a config repository, collects the matching files, fills their
+{{KEY}} placeholders from a PAM vault or from manual values, applies key-level overrides and writes the result to a
+target folder after a preview. Byte-exact output, optional backup, branch switching with a settings diff.
+   </description>
+
+   <copyright url="https://github.com/mustafaergan/configmanagement">
+      Copyright Optona.
+   </copyright>
+
+   <license url="https://www.apache.org/licenses/LICENSE-2.0">
+      Licensed under the Apache License, Version 2.0. You may obtain a copy of the License at
+https://www.apache.org/licenses/LICENSE-2.0
+   </license>
+
+   <plugin
+         id="com.optona.configmanagement.eclipse"
+         version="0.0.0"/>
+</feature>

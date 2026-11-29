@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <extension point="org.eclipse.ui.views">
+      <category id="com.optona.configmanagement.eclipse.category" name="MyDebug"/>
+      <view id="com.optona.configmanagement.eclipse.view"
+            name="MyDebug Config"
+            category="com.optona.configmanagement.eclipse.category"
+            class="com.optona.configmanagement.eclipse.ConfigView"
+            icon="icons/view.png"
+            allowMultiple="false"/>
+   </extension>
+
+   <extension point="org.eclipse.ui.preferencePages">
+      <page id="com.optona.configmanagement.eclipse.preferences"
+            name="MyDebug Config Management"
+            class="com.optona.configmanagement.eclipse.PamPreferencePage"/>
+      <page id="com.optona.configmanagement.eclipse.preferences.repo"
+            name="Repository and Target"
+            category="com.optona.configmanagement.eclipse.preferences"
+            class="com.optona.configmanagement.eclipse.RepoPreferencePage"/>
+   </extension>
+
+   <extension point="org.eclipse.ui.commands">
+      <category id="com.optona.configmanagement.eclipse.commands" name="MyDebug Config"/>
+      <command id="com.optona.configmanagement.eclipse.refresh"
+               categoryId="com.optona.configmanagement.eclipse.commands"
+               name="MyDebug Config: Refresh / Switch Branch"
+               defaultHandler="com.optona.configmanagement.eclipse.RefreshBranchHandler"/>
+      <command id="com.optona.configmanagement.eclipse.testPam"
+               categoryId="com.optona.configmanagement.eclipse.commands"
+               name="MyDebug Config: Test PAM Connection"
+               defaultHandler="com.optona.configmanagement.eclipse.TestPamHandler"/>
+   </extension>
+
+   <!-- Headless diagnostic: eclipsec -application com.optona.configmanagement.eclipse.selfcheck [-repo dir -values file] [-ui] -->
+   <extension id="selfcheck" point="org.eclipse.core.runtime.applications">
+      <application cardinality="singleton-global" thread="main" visible="false">
+         <run class="com.optona.configmanagement.eclipse.SelfCheckApplication"/>
+      </application>
+   </extension>
+</plugin>

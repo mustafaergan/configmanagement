@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.optona.configmanagement</groupId>
+    <artifactId>eclipse-parent</artifactId>
+    <version>0.2.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>com.optona.configmanagement.eclipse</module>
+        <module>com.optona.configmanagement.eclipse.feature</module>
+        <module>com.optona.configmanagement.eclipse.site</module>
+    </modules>
+
+    <properties>
+        <tycho.version>5.0.4</tycho.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Maven 3.10 defaults the output timestamp to 1980-02-01, and Tycho derives the version qualifier from it:
+             every build would get the same version. Use the build time (UTC) instead. -->
+        <maven.build.timestamp.format>yyyy-MM-dd'T'HH:mm:ss'Z'</maven.build.timestamp.format>
+        <project.build.outputTimestamp>${maven.build.timestamp}</project.build.outputTimestamp>
+        <eclipse.release>https://download.eclipse.org/releases/2026-09</eclipse.release>
+        <!-- Version of the core jar built by Gradle (../core/build/libs); also named in the Bundle-ClassPath of the bundle. -->
+        <core.version>0.2.0</core.version>
+        <!-- Runtime dependencies of the core; keep in step with ../build.gradle.kts and ../core/build.gradle.kts. -->
+        <kotlin.version>2.3.21</kotlin.version>
+        <gson.version>2.11.0</gson.version>
+    </properties>
+
+    <repositories>
+        <repository>
+            <id>eclipse-release</id>
+            <url>${eclipse.release}</url>
+            <layout>p2</layout>
+        </repository>
+    </repositories>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.eclipse.tycho</groupId>
+                <artifactId>tycho-maven-plugin</artifactId>
+                <version>${tycho.version}</version>
+                <extensions>true</extensions>
+            </plugin>
+            <plugin>
+                <groupId>org.eclipse.tycho</groupId>
+                <artifactId>target-platform-configuration</artifactId>
+                <version>${tycho.version}</version>
+                <configuration>
+                    <environments>
+                        <environment><os>win32</os><ws>win32</ws><arch>x86_64</arch></environment>
+                        <environment><os>linux</os><ws>gtk</ws><arch>x86_64</arch></environment>
+                        <environment><os>macosx</os><ws>cocoa</ws><arch>aarch64</arch></environment>
+                    </environments>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

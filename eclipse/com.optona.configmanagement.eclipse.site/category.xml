@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<site>
+   <feature id="com.optona.configmanagement.eclipse.feature" version="0.0.0">
+      <category name="mydebug-config"/>
+   </feature>
+   <category-def name="mydebug-config" label="MyDebug Config Management"/>
+</site>

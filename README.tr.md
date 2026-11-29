@@ -16,7 +16,8 @@ Kaynak depo yalnızca okunur; yazma hedefi deponun içinde olamaz.
 ## Diğer editörler
 
 Aynı araç **VS Code** ([`vscode/`](vscode/README.md), TypeScript, Java gerekmez) ve **Eclipse** (`eclipse/`,
-Tycho ile derlenir, `core` kütüphanesini içine alır) için de var. Derleme:
+Tycho ile derlenir, `core` kütüphanesini içine alır; kurulum için güncelleme sitesi
+`https://mustafaergan.github.io/configmanagement/eclipse/`, Java 21 gerekir) için de var. Derleme:
 
     cd vscode && npm install && npm run compile && npm test && npm run package
     ./gradlew :core:jar && cd eclipse && mvn clean verify   # güncelleme sitesi eclipse/*.site/target altında

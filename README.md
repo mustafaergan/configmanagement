@@ -16,7 +16,8 @@ The source repository is only ever read; the write target cannot be inside it.
 ## Other editors
 
 The same tool is also available for **VS Code** ([`vscode/`](vscode/README.md), TypeScript, no Java needed) and
-**Eclipse** (`eclipse/`, built with Tycho, embeds the `core` library). Build them with:
+**Eclipse** (`eclipse/`, built with Tycho, embeds the `core` library; install from the update site
+`https://mustafaergan.github.io/configmanagement/eclipse/`, needs Java 21). Build them with:
 
     cd vscode && npm install && npm run compile && npm test && npm run package
     ./gradlew :core:jar && cd eclipse && mvn clean verify   # update site under eclipse/*.site/target

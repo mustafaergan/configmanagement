@@ -1,7 +1,7 @@
 <idea-plugin>
   <id>com.optona.configmanagement</id>
   <name>MyDebug Config Management</name>
-  <vendor>Optona</vendor>
+  <vendor url="https://github.com/mustafaergan/configmanagement">Optona</vendor>
   <description><![CDATA[
     <p>Picks an environment and an instance from a config repository, collects the matching files,
     fills their placeholders from a PAM vault and writes the result to a target folder.

@@ -9,6 +9,10 @@ The source repository is only ever read; the write target cannot be inside it.
 
 [Türkçe](README.tr.md)
 
+[▶ Watch the walkthrough (1:30)](https://mustafaergan.github.io/configmanagement/)
+
+![Every setting with its source](docs/screenshots/1-resolved.png)
+
 ## Repository layout it expects
 
     <root>/<environment>/<common>/*      shared files
@@ -69,6 +73,16 @@ Install: *Settings | Plugins | ⚙ | Install Plugin from Disk…* and select the
     mydebug-config --root <root> --env dev --instance dev01 --appdir <folder> --subpath app/conf --no-pam --dry-run
 
 Run `mydebug-config --root <root> --help` for all options.
+
+## Screenshots
+
+![Preview before anything is written](docs/screenshots/2-preview.png)
+
+![Diff against the current target file](docs/screenshots/3-file-diff.png)
+
+![Settings that changed between two branches](docs/screenshots/4-branch-settings-diff.png)
+
+![Repository, target, protected files and overrides](docs/screenshots/5-settings.png)
 
 ## License
 

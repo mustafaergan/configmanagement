@@ -9,6 +9,10 @@ Kaynak depo yalnızca okunur; yazma hedefi deponun içinde olamaz.
 
 [English](README.md)
 
+[▶ Tanıtım videosu (1:30)](https://mustafaergan.github.io/configmanagement/tr.html)
+
+![Her ayar kaynağıyla birlikte](docs/screenshots/1-resolved.png)
+
 ## Beklenen depo düzeni
 
     <kök>/<ortam>/<common>/*      ortak dosyalar
@@ -53,6 +57,16 @@ Hiçbir şey koda gömülü değildir: kök klasör, hariç klasörler, hedef yo
 Derlemek için JDK 21 gerekir. IntelliJ IDEA 2025.1 ve sonrasıyla uyumludur.
 
 Kurulum: *Settings | Plugins | ⚙ | Install Plugin from Disk…* ile zip dosyasını seçin.
+
+## Ekran görüntüleri
+
+![Yazmadan önce önizleme](docs/screenshots/2-preview.png)
+
+![Hedefteki mevcut dosyayla fark](docs/screenshots/3-file-diff.png)
+
+![İki branch arasında değişen ayarlar](docs/screenshots/4-branch-settings-diff.png)
+
+![Depo, hedef, korumalı dosyalar ve ezmeler](docs/screenshots/5-settings.png)
 
 ## Lisans
 

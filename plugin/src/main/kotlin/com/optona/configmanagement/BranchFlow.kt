@@ -18,7 +18,7 @@ import com.optona.configmanagement.core.SettingsDiff
 import java.nio.file.Files
 import java.nio.file.Paths
 
-/** Section 9 - fetch, dirty working copy question, branch selection, checkout, rescan, diff panel. */
+/** Section 9 - fetch, dirty working copy question, branch selection, checkout, fast-forward pull, rescan, diff panel. */
 object BranchFlow {
 
     fun run(project: Project) {
@@ -64,9 +64,8 @@ object BranchFlow {
                 val dialog = BranchPickerDialog(project, branches)
                 if (!dialog.showAndGet()) return
                 val target = dialog.selected ?: return
-                if (target.current) return
                 var stash = false
-                if (dirty) {
+                if (dirty && !target.current) {
                     val answer = Messages.showDialog(
                         project,
                         "The working copy of the config repository has uncommitted changes.\nSwitch to branch '${target.name}'?",
@@ -90,6 +89,8 @@ object BranchFlow {
             private var from: String? = null
             private var rows: List<SettingsDiff.Row> = emptyList()
             private var error: String? = null
+            private var pulled = false
+            private var pullWarning: String? = null
 
             override fun run(indicator: ProgressIndicator) {
                 try {
@@ -98,8 +99,12 @@ object BranchFlow {
                     val instance = st.lastInstance.takeIf { it.isNotBlank() }
                     from = git.currentBranch()
                     val before = if (st.lastEnv.isBlank()) emptyMap() else ConfigResolver.repoSettings(layout, st.lastEnv, instance)
-                    if (stash) git.stash()
-                    git.checkout(branch)
+                    if (branch != from) {
+                        if (stash) git.stash()
+                        git.checkout(branch)
+                    }
+                    // Selecting the current branch only pulls; a fast-forward that is not possible is reported, not forced.
+                    try { pulled = git.fastForward() } catch (e: GitException) { pullWarning = e.message }
                     val after = if (st.lastEnv.isBlank()) emptyMap() else ConfigResolver.repoSettings(layout, st.lastEnv, instance)
                     rows = SettingsDiff.diff(before, after)
                 } catch (e: Exception) {
@@ -111,11 +116,19 @@ object BranchFlow {
                 service.onChanged?.invoke()
                 error?.let { Messages.showErrorDialog(project, it, "Could Not Switch Branch"); return }
                 // The PAM cache is deliberately not reset: secrets belong to the environment, not to the branch.
+                pullWarning?.let {
+                    service.notify("Could not pull '$branch' (fast-forward only); the local copy is used as is.<br>$it", NotificationType.WARNING)
+                }
+                val what = when {
+                    branch != from -> "$from → $branch" + if (pulled) " (pulled)" else ""
+                    pulled -> "$branch: pulled new commits"
+                    else -> "$branch: already up to date"
+                }
                 if (rows.isEmpty()) {
-                    service.notify("$from → $branch: no setting differences in the selected environment. Use \"Resolve and Write\" to update the target.")
+                    service.notify("$what; no setting differences in the selected environment. Use \"Resolve and Write\" to update the target.")
                 } else {
                     SettingsDiffDialog(
-                        project, "$from → $branch      environment: ${st.lastEnv} / ${st.lastInstance}", rows,
+                        project, "$what      environment: ${st.lastEnv} / ${st.lastInstance}", rows,
                     ).show()
                     service.notify("${rows.size} settings changed. Use \"Resolve and Write\" to update the target.")
                 }

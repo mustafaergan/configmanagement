@@ -47,6 +47,7 @@ Options:
   --exclude a,b           environment folders to exclude (default: .git,.idea)
   --common <name>         common folder name (default: common)
   --no-pam                do not contact the vault, leave {{...}} as is
+  --values <file>         JSON file of key/value pairs used instead of the vault
   --pam-url <url>         vault address (including the token, in one piece)
   --data-field <field>    response field holding the secrets map (empty = root object)
   --truststore <file>     JKS/PKCS12 store or PEM certificate
@@ -74,7 +75,7 @@ fun runCli(args: List<String>, out: Appendable = System.out): Int {
     val sets = ArrayList<String>()
     val valued = setOf(
         "--root", "--env", "--instance", "--appdir", "--subpath", "--exclude", "--common", "--pam-url",
-        "--data-field", "--truststore", "--truststore-pass", "--protect", "--overrides",
+        "--data-field", "--truststore", "--truststore-pass", "--protect", "--overrides", "--values",
     )
     var i = 0
     while (i < args.size) {
@@ -120,7 +121,12 @@ fun runCli(args: List<String>, out: Appendable = System.out): Int {
         Overrides.parseProperties(Files.readAllBytes(p).toString(Charsets.UTF_8))
     } ?: emptyMap()
 
-    val provider = PamHttpProvider(
+    val valuesFile = opts["--values"]
+    val provider: SecretProvider = if (valuesFile != null) {
+        val p = Paths.get(valuesFile)
+        if (!Files.isRegularFile(p)) throw ConfigException("Values file not found: $valuesFile")
+        ManualJsonProvider(Files.readAllBytes(p).toString(Charsets.UTF_8), opts["--data-field"] ?: "")
+    } else PamHttpProvider(
         PamSettings(
             url = opts["--pam-url"] ?: "", dataField = opts["--data-field"] ?: "",
             truststore = opts["--truststore"], truststorePassword = opts["--truststore-pass"],
@@ -129,6 +135,7 @@ fun runCli(args: List<String>, out: Appendable = System.out): Int {
     val req = ResolveRequest(
         layout, env, opts["--instance"], target, csv("--protect") ?: emptyList(), table, local,
         addIfMissing = "--add-missing" in flags, usePam = "--no-pam" !in flags,
+        valuesName = if (valuesFile != null) "the values file" else "the vault",
     )
     val res = ConfigResolver.resolve(req) { provider.fetch() }
 

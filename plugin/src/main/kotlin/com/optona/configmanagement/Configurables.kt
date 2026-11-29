@@ -1,5 +1,8 @@
 package com.optona.configmanagement
 
+import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.application.ModalityState
+import com.intellij.openapi.fileChooser.FileChooser
 import com.intellij.openapi.fileChooser.FileChooserDescriptor
 import com.intellij.openapi.options.Configurable
 import com.intellij.openapi.progress.ProgressManager
@@ -13,11 +16,13 @@ import com.intellij.ui.ToolbarDecorator
 import com.intellij.ui.components.JBCheckBox
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBScrollPane
+import com.intellij.ui.components.JBTextArea
 import com.intellij.ui.components.JBTextField
 import com.intellij.ui.table.JBTable
 import com.intellij.util.ui.FormBuilder
 import com.intellij.util.ui.JBUI
 import com.optona.configmanagement.core.Discovery
+import com.optona.configmanagement.core.ManualJsonProvider
 import com.optona.configmanagement.core.PamException
 import com.optona.configmanagement.core.PamHttpProvider
 import com.optona.configmanagement.core.RepoLayout
@@ -41,23 +46,38 @@ private fun fileField(project: Project?, title: String) = TextFieldWithBrowseBut
 
 private fun JBTextField.int(default: Int): Int = text.trim().toIntOrNull()?.takeIf { it >= 0 } ?: default
 
-/** Tests the PAM connection; the result shows only the key NAMES. */
-fun testPamConnection(project: Project?, state: PamState) {
+/**
+ * Tests the PAM connection, or checks the manual JSON when that source is selected; the result shows only the key NAMES.
+ * [manualText] is the text currently in the settings form; if null, the stored manual values are read.
+ */
+fun testPamConnection(project: Project?, state: PamState, manualText: String? = null) {
     try {
         val map = ProgressManager.getInstance().runProcessWithProgressSynchronously(
-            ThrowableComputable<Map<String, String>, Exception> { PamHttpProvider(state.toPamSettings()).fetch() },
-            "Testing PAM connection…", true, project,
+            ThrowableComputable<Map<String, String>, Exception> {
+                if (state.manual) ManualJsonProvider(manualText ?: ManualValues.load(), state.dataField).fetch()
+                else PamHttpProvider(state.toPamSettings()).fetch()
+            },
+            if (state.manual) "Checking manual values…" else "Testing PAM connection…", true, project,
         )
         Messages.showInfoMessage(
-            project, "${map.size} keys received:\n\n" + map.keys.sorted().joinToString("\n"), "PAM Connection Successful",
+            project, "${map.size} keys received:\n\n" + map.keys.sorted().joinToString("\n"),
+            if (state.manual) "Manual Values Are Valid" else "PAM Connection Successful",
         )
     } catch (e: PamException) {
-        Messages.showErrorDialog(project, e.message ?: "Unknown error", "PAM Connection Failed")
+        Messages.showErrorDialog(
+            project, e.message ?: "Unknown error", if (state.manual) "Manual Values Are Not Valid" else "PAM Connection Failed",
+        )
     }
 }
 
 /** Form 1 - Settings | Tools | MyDebug Config Management */
 class PamSettingsConfigurable : Configurable {
+    private val source = ComboBox(arrayOf("PAM vault", "Manual JSON"))
+    private val manualJson = JBTextArea(8, 30)
+    private val loadFile = JButton("Load from File…")
+    private val test = JButton("Test Connection")
+    /** The stored manual JSON as last read from the password store; null until it has been read. */
+    private var storedManual: String? = null
     private val url = JBTextField(30)
     private val dataField = JBTextField(30)
     private val connect = JBTextField(30)
@@ -70,8 +90,29 @@ class PamSettingsConfigurable : Configurable {
     override fun getDisplayName() = "MyDebug Config Management"
 
     override fun createComponent(): JComponent {
-        val test = JButton("Test Connection").apply { addActionListener { testPamConnection(null, snapshot()) } }
+        test.addActionListener { testPamConnection(null, snapshot(), manualJson.text) }
+        source.addActionListener { syncEnabled() }
+        loadFile.addActionListener {
+            val file = FileChooser.chooseFile(
+                FileChooserDescriptor(true, false, false, false, false, false).withTitle("JSON File"), null, null,
+            )
+            if (file != null) {
+                try {
+                    manualJson.text = String(file.contentsToByteArray(), Charsets.UTF_8).removePrefix("\uFEFF")
+                } catch (e: java.io.IOException) {
+                    Messages.showErrorDialog("Could not read file: ${e.message}", "MyDebug Config Management")
+                }
+            }
+        }
+        val manualPanel = JPanel(BorderLayout()).apply {
+            add(JBScrollPane(manualJson).apply { preferredSize = Dimension(400, JBUI.scale(150)) }, BorderLayout.CENTER)
+            add(JPanel(BorderLayout()).apply { add(loadFile, BorderLayout.WEST) }, BorderLayout.SOUTH)
+        }
         val p = FormBuilder.createFormBuilder()
+            .addLabeledComponent("Values come from:", source)
+            .addLabeledComponent("Manual values (JSON):", manualPanel, true)
+            .addTooltip(tip("Used instead of the vault when \"Manual JSON\" is selected. A JSON object of key → value, for example {\"DB_PASSWORD\": \"secret\"}. Kept in the IDE password store, not in a settings file."))
+            .addSeparator()
             .addLabeledComponent("PAM URL:", url)
             .addTooltip(tip("Full address, including the token. A single free-text value; it is never split into parts."))
             .addLabeledComponent("Data field name:", dataField)
@@ -91,14 +132,42 @@ class PamSettingsConfigurable : Configurable {
 
     private fun snapshot() = PamState(
         url.text.trim(), dataField.text.trim(), connect.int(5000), read.int(15000),
-        truststore.text.trim(), truststorePass.text, cache.int(25),
+        truststore.text.trim(), truststorePass.text, cache.int(25), source.selectedIndex == 1,
     )
 
-    override fun isModified() = snapshot() != GlobalSettings.get().state
-    override fun apply() = GlobalSettings.get().update(snapshot())
+    private fun syncEnabled() {
+        val manual = source.selectedIndex == 1
+        manualJson.isEnabled = manual && storedManual != null
+        loadFile.isEnabled = manualJson.isEnabled
+        listOf(url, connect, read, truststore, truststorePass, cache).forEach { it.isEnabled = !manual }
+        test.text = if (manual) "Check Values" else "Test Connection"
+    }
+
+    override fun isModified() =
+        snapshot() != GlobalSettings.get().state || (storedManual != null && manualJson.text != storedManual)
+
+    override fun apply() {
+        GlobalSettings.get().update(snapshot())
+        if (storedManual != null && manualJson.text != storedManual) {
+            ManualValues.save(manualJson.text)
+            storedManual = manualJson.text
+        }
+    }
 
     override fun reset() {
         val s = GlobalSettings.get().state
+        source.selectedIndex = if (s.manual) 1 else 0
+        // The password store must not be read on the UI thread.
+        val known = storedManual
+        if (known != null) manualJson.text = known
+        else ApplicationManager.getApplication().executeOnPooledThread {
+            val text = ManualValues.load()
+            ApplicationManager.getApplication().invokeLater({
+                storedManual = text
+                manualJson.text = text
+                syncEnabled()
+            }, ModalityState.any())
+        }
         url.text = s.url
         dataField.text = s.dataField
         connect.text = s.connectTimeoutMs.toString()
@@ -106,6 +175,7 @@ class PamSettingsConfigurable : Configurable {
         truststore.text = s.truststore
         truststorePass.text = s.truststorePassword
         cache.text = s.cacheMinutes.toString()
+        syncEnabled()
     }
 
     override fun disposeUIResources() { panel = null }

@@ -1,5 +1,9 @@
 package com.optona.configmanagement
 
+import com.intellij.credentialStore.CredentialAttributes
+import com.intellij.credentialStore.Credentials
+import com.intellij.credentialStore.generateServiceName
+import com.intellij.ide.passwordSafe.PasswordSafe
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.RoamingType
@@ -21,6 +25,8 @@ data class PamState(
     var truststore: String = "",
     var truststorePassword: String = "",
     var cacheMinutes: Int = 25,
+    /** true: placeholder values come from the JSON entered by hand (see [ManualValues]) instead of the vault. */
+    var manual: Boolean = false,
 ) {
     fun toPamSettings() = PamSettings(
         url, dataField, connectTimeoutMs, readTimeoutMs,
@@ -38,6 +44,26 @@ class GlobalSettings : PersistentStateComponent<PamState> {
 
     companion object {
         fun get(): GlobalSettings = ApplicationManager.getApplication().getService(GlobalSettings::class.java)
+    }
+}
+
+/**
+ * The JSON entered by hand. It holds secrets, so it is kept in the IDE password store and never in a settings file.
+ */
+object ManualValues {
+    private val attributes = CredentialAttributes(generateServiceName("MyDebug Config Management", "manual-values"))
+
+    @Volatile
+    private var cached: String? = null
+
+    /** Reads the password store: do NOT call on the UI thread (EDT). */
+    fun load(): String = cached ?: (PasswordSafe.instance.getPassword(attributes) ?: "").also { cached = it }
+
+    fun save(text: String) {
+        cached = text
+        ApplicationManager.getApplication().executeOnPooledThread {
+            PasswordSafe.instance.set(attributes, if (text.isEmpty()) null else Credentials("values", text))
+        }
     }
 }
 

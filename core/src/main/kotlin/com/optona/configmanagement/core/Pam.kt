@@ -108,22 +108,36 @@ class PamHttpProvider(private val s: PamSettings) : SecretProvider {
     }
 }
 
+/**
+ * Values entered by hand instead of fetched from the vault: a JSON object of key -> value.
+ * A full vault response may be pasted as well: if [dataField] is present it is used, otherwise the root object.
+ */
+class ManualJsonProvider(private val json: String, private val dataField: String = "") : SecretProvider {
+    override fun fetch(): Map<String, String> {
+        val text = json.removePrefix("﻿")
+        if (text.isBlank()) throw PamException("Manual values are empty.")
+        return PamJson.extract(text, dataField, what = "The manual input", fieldOptional = true)
+    }
+}
+
 object PamJson {
-    fun extract(body: String, dataField: String): Map<String, String> {
+    fun extract(
+        body: String, dataField: String, what: String = "The response", fieldOptional: Boolean = false,
+    ): Map<String, String> {
         val root = try {
             JsonParser.parseString(body)
         } catch (e: Exception) {
-            throw PamException("The response is not valid JSON.")
+            throw PamException("$what is not valid JSON.")
         }
-        if (root == null || !root.isJsonObject) throw PamException("The response is not a JSON object.")
+        if (root == null || !root.isJsonObject) throw PamException("$what is not a JSON object.")
         val obj = root.asJsonObject
         val field = dataField.trim()
-        val data = if (field.isEmpty()) obj else {
-            val el = obj.get(field)
-            if (el == null || !el.isJsonObject) {
-                throw PamException("The response has no '$field' field. Fields received: ${obj.keySet().toList()}")
-            }
-            el.asJsonObject
+        val el = if (field.isEmpty()) null else obj.get(field)
+        val data = when {
+            field.isEmpty() -> obj
+            el != null && el.isJsonObject -> el.asJsonObject
+            fieldOptional -> obj
+            else -> throw PamException("$what has no '$field' field. Fields received: ${obj.keySet().toList()}")
         }
         val map = LinkedHashMap<String, String>()
         for ((k, v) in data.entrySet()) if (v.isJsonPrimitive) map[k] = v.asString

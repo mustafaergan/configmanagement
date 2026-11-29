@@ -340,4 +340,67 @@ class CoreTest {
         assertFalse(Files.exists(target.resolve("db.txt")))
         assertTrue(out.contains("Settings overridden: 1"))
     }
+
+    // ---- manual JSON ----
+
+    @Test
+    fun `manual JSON is used as given and may also be a full vault response`() {
+        assertEquals(mapOf("A" to "1", "B" to "x y"), ManualJsonProvider("\uFEFF{\n\"A\":\"1\",\n\"B\":\"x y\"\n}").fetch())
+        assertEquals(mapOf("A" to "1"), ManualJsonProvider("""{"data":{"A":"1"},"meta":1}""", "data").fetch())
+        // The data field is optional for manual values: a flat object still works.
+        assertEquals(mapOf("A" to "1"), ManualJsonProvider("""{"A":"1"}""", "data").fetch())
+    }
+
+    @Test
+    fun `manual JSON errors are reported`() {
+        assertEquals("Manual values are empty.", assertThrows(PamException::class.java) { ManualJsonProvider("  ").fetch() }.message)
+        assertEquals(
+            "The manual input is not valid JSON.",
+            assertThrows(PamException::class.java) { ManualJsonProvider("{oops").fetch() }.message,
+        )
+    }
+
+    @Test
+    fun `CLI fills placeholders from a values file`() {
+        val values = tmp.resolve("values.json")
+        Files.write(values, """{"LDAP_PASSWORD":"p@ss"}""".toByteArray())
+        val out = StringBuilder()
+        runCli(
+            listOf(
+                "--root", root.toString(), "--env", "dev", "--instance", "dev01", "--appdir", tmp.resolve("appdir").toString(),
+                "--subpath", "app/conf", "--exclude", "prod", "--values", values.toString(),
+            ), out,
+        )
+        assertTrue(read("app.txt").contains("LDAP_PASSWORD=p@ss\r\n"))
+    }
+
+    // ---- git ----
+
+    private fun git(dir: java.nio.file.Path, vararg args: String) {
+        val p = ProcessBuilder(listOf("git", "-c", "user.name=t", "-c", "user.email=t@example.com") + args)
+            .directory(dir.toFile()).redirectErrorStream(true).start()
+        p.inputStream.readBytes()
+        assertEquals(0, p.waitFor(), args.joinToString(" "))
+    }
+
+    @Test
+    fun `fast-forward pulls new commits of the current branch and reports when there is nothing to pull`() {
+        val origin = Files.createDirectories(tmp.resolve("origin.git"))
+        git(origin, "init", "--bare", "-b", "main")
+        val a = tmp.resolve("a")
+        val b = tmp.resolve("b")
+        git(tmp, "clone", origin.toString(), a.toString())
+        Files.write(a.resolve("f.txt"), "1".toByteArray())
+        git(a, "add", "."); git(a, "commit", "-m", "one"); git(a, "push", "-u", "origin", "HEAD:main")
+        git(tmp, "clone", origin.toString(), b.toString())
+        Files.write(a.resolve("f.txt"), "2".toByteArray())
+        git(a, "commit", "-am", "two"); git(a, "push", "origin", "HEAD:main")
+
+        val client = GitClient(b)
+        assertFalse(client.fastForward())
+        client.fetchPrune()
+        assertTrue(client.fastForward())
+        assertEquals("2", String(Files.readAllBytes(b.resolve("f.txt"))))
+        assertFalse(client.fastForward())
+    }
 }

@@ -72,7 +72,7 @@ object ConfigResolver {
             }
         }
         if (pamUsed && missing.isNotEmpty()) {
-            warnings += "These keys are not in the vault: ${missing.joinToString(", ")}. They were left as placeholders in the files."
+            warnings += "These keys are not in ${req.valuesName}: ${missing.joinToString(", ")}. They were left as placeholders in the files."
         }
 
         val overridden = sortedSetOf<String>()
@@ -219,7 +219,7 @@ object Summary {
         val wrote = report?.written?.size ?: res.count(FileStatus.WRITE)
         out += "Files ${if (report != null) "written" else "to write"}: $wrote, already up to date: $unchanged, " +
             "protected (skipped): ${res.count(FileStatus.PROTECTED)}"
-        out += "Placeholders: ${res.placeholderTotal}, keys resolved from PAM: ${res.resolvedKeys.size}"
+        out += "Placeholders: ${res.placeholderTotal}, keys resolved: ${res.resolvedKeys.size}"
         out += "Settings overridden: ${res.overriddenKeys.size}"
         res.pamError?.let { out += "ERROR: $it" }
         res.warnings.forEach { out += "WARNING: $it" }

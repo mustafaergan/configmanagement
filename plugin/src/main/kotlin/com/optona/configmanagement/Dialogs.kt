@@ -75,7 +75,8 @@ class PreviewDialog(
         top.border = JBUI.Borders.emptyBottom(8)
 
         val bottom = JPanel().apply { layout = BoxLayout(this, BoxLayout.Y_AXIS); border = JBUI.Borders.emptyTop(8) }
-        bottom.add(JBLabel("Resolved from PAM: ${res.resolvedKeys.size} keys   (${res.placeholderTotal} placeholders in the files)"))
+        val from = if (GlobalSettings.get().state.manual) "manual values" else "PAM"
+        bottom.add(JBLabel("Resolved from $from: ${res.resolvedKeys.size} keys   (${res.placeholderTotal} placeholders in the files)"))
         bottom.add(JBLabel("Overridden keys: ${res.overriddenKeys.size}"))
         res.pamError?.let { bottom.add(JBLabel("ERROR: $it  — placeholders will be left as is.").apply { foreground = JBUI.CurrentTheme.Label.warningForeground() }) }
         res.warnings.forEach { bottom.add(JBLabel("WARNING: $it").apply { foreground = JBUI.CurrentTheme.Label.warningForeground() }) }
@@ -118,6 +119,8 @@ class BranchPickerDialog(project: Project, branches: List<BranchInfo>) : DialogW
         title = "Select Branch (${branches.size})"
         setOKButtonText("Switch")
         setCancelButtonText("Cancel")
+        // Choosing the branch you are already on only pulls it.
+        list.addListSelectionListener { setOKButtonText(if (list.selectedValue?.current == true) "Pull" else "Switch") }
         list.selectionMode = ListSelectionModel.SINGLE_SELECTION
         list.cellRenderer = object : com.intellij.ui.ColoredListCellRenderer<BranchInfo>() {
             override fun customizeCellRenderer(

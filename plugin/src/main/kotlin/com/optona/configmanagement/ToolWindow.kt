@@ -46,6 +46,7 @@ class ConfigPanel(private val project: Project) : JPanel(BorderLayout()) {
     private val envBox = ComboBox<String>()
     private val instanceBox = ComboBox<String>()
     private val showValues = JBCheckBox("Show values", true)
+    private var manualValues = false
     private val status = JBLabel(" ")
     private val model = RowsModel()
     private var loading = false
@@ -60,7 +61,12 @@ class ConfigPanel(private val project: Project) : JPanel(BorderLayout()) {
             when (c) {
                 0 -> it.key
                 1 -> it.file
-                2 -> it.source.label
+                2 -> when {
+                    !manualValues -> it.source.label
+                    it.source == Source.PAM -> "MANUAL"
+                    it.source == Source.PAM_MISSING -> "MANUAL ✗"
+                    else -> it.source.label
+                }
                 else -> when {
                     it.source == Source.PAM_MISSING -> "UNRESOLVED  (${it.value})"
                     !showValues.isSelected && it.source != Source.REPO -> "••••••••"
@@ -182,6 +188,7 @@ class ConfigPanel(private val project: Project) : JPanel(BorderLayout()) {
             override fun onSuccess() {
                 error?.let { Messages.showErrorDialog(project, it, "MyDebug Config"); return }
                 val r = res ?: return
+                manualValues = GlobalSettings.get().state.manual
                 model.rows = r.settings
                 model.fireTableDataChanged()
                 val dialog = PreviewDialog(project, r, branch, service.settings.backup)

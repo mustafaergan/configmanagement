@@ -9,6 +9,7 @@ import com.optona.configmanagement.core.ConfigException
 import com.optona.configmanagement.core.ConfigResolver
 import com.optona.configmanagement.core.ConfigWriter
 import com.optona.configmanagement.core.GitClient
+import com.optona.configmanagement.core.ManualJsonProvider
 import com.optona.configmanagement.core.OverrideEntry
 import com.optona.configmanagement.core.Overrides
 import com.optona.configmanagement.core.PamHttpProvider
@@ -27,6 +28,7 @@ object PamSecrets {
 
     fun fetch(refresh: Boolean): Map<String, String> {
         val s = GlobalSettings.get().state
+        if (s.manual) return ManualJsonProvider(ManualValues.load(), s.dataField).fetch()
         val provider = PamHttpProvider(s.toPamSettings())
         return cache.get(s.url + "\u0000" + s.dataField, s.cacheMinutes, refresh) { provider.fetch() }
     }
@@ -83,6 +85,7 @@ class ConfigService(private val project: Project) {
             tableOverrides = s.overrides.filter { it.key.isNotBlank() }
                 .map { OverrideEntry(it.key.trim(), it.value, it.file.trim().takeIf { f -> f.isNotEmpty() }) },
             localOverrides = local, addIfMissing = s.addIfMissing, usePam = usePam,
+            valuesName = if (GlobalSettings.get().state.manual) "the manual values" else "the vault",
         )
         val res = ConfigResolver.resolve(req) { PamSecrets.fetch(refresh) }
         res.warnings.addAll(0, extraWarnings)

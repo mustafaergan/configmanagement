@@ -65,6 +65,8 @@ class ResolveRequest(
     val localOverrides: Map<String, String> = emptyMap(),
     val addIfMissing: Boolean = false,
     val usePam: Boolean = true,
+    /** Where the placeholder values come from; only used in messages. */
+    val valuesName: String = "the vault",
 )
 
 class Resolution(

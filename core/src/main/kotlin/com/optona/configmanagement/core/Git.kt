@@ -16,7 +16,7 @@ data class BranchInfo(val name: String, val date: String, val current: Boolean) 
 
 /**
  * The root folder may be a repository OTHER than the open project, so the git command line is used
- * (it does not depend on the IDE's own repository mapping). Only fetch / checkout / stash are performed.
+ * (it does not depend on the IDE's own repository mapping). Only fetch / checkout / stash / fast-forward are performed.
  */
 class GitClient(private val dir: Path) {
 
@@ -36,6 +36,21 @@ class GitClient(private val dir: Path) {
 
     fun checkout(branch: String) {
         run("checkout", branch)
+    }
+
+    /**
+     * Brings the current branch up to its upstream, fast-forward only (never creates a merge commit).
+     * Returns true if new commits were pulled in, false if it was already up to date or has no upstream.
+     */
+    fun fastForward(): Boolean {
+        val upstream = try {
+            run("rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}").trim()
+        } catch (e: GitException) {
+            return false
+        }
+        val before = run("rev-parse", "HEAD").trim()
+        run("merge", "--ff-only", upstream)
+        return run("rev-parse", "HEAD").trim() != before
     }
 
     /** Local + origin branches, newest to oldest by last commit date. */

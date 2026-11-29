@@ -91,7 +91,8 @@ final class PreviewDialog extends Dialog {
             Text text = new Text(area, SWT.BORDER | SWT.MULTI | SWT.READ_ONLY | SWT.WRAP | SWT.V_SCROLL);
             text.setText(String.join("\n", notes));
             GridData gd = new GridData(SWT.FILL, SWT.FILL, true, false);
-            gd.heightHint = Math.min(notes.size(), 5) * text.getLineHeight() + 6;
+            // Warnings are long and wrap: leave room for two lines each.
+            gd.heightHint = Math.min(notes.size() * 2, 6) * text.getLineHeight() + 6;
             gd.widthHint = 600;
             text.setLayoutData(gd);
         }

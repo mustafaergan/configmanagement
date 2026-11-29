@@ -11,6 +11,18 @@
             allowMultiple="false"/>
    </extension>
 
+   <!-- Shows the view next to Problems / Console without a trip through Window | Show View. -->
+   <extension point="org.eclipse.ui.perspectiveExtensions">
+      <perspectiveExtension targetID="org.eclipse.jdt.ui.JavaPerspective">
+         <view id="com.optona.configmanagement.eclipse.view" relationship="stack" relative="org.eclipse.ui.views.ProblemView"/>
+         <viewShortcut id="com.optona.configmanagement.eclipse.view"/>
+      </perspectiveExtension>
+      <perspectiveExtension targetID="org.eclipse.debug.ui.DebugPerspective">
+         <view id="com.optona.configmanagement.eclipse.view" relationship="stack" relative="org.eclipse.ui.console.ConsoleView"/>
+         <viewShortcut id="com.optona.configmanagement.eclipse.view"/>
+      </perspectiveExtension>
+   </extension>
+
    <extension point="org.eclipse.ui.preferencePages">
       <page id="com.optona.configmanagement.eclipse.preferences"
             name="MyDebug Config Management"

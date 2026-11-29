@@ -94,6 +94,7 @@ final class ConfigPanel implements Notifier {
         Button refetch = Ui.button(row2, "Refetch from PAM", () -> resolve(true, true));
         refetch.setToolTipText("Ignores the cache and fetches from the vault again");
         Ui.button(row2, "Open Output", this::openOutput);
+        Ui.button(row2, "Settings…", this::openSettings);
         showValues = new Button(row2, SWT.CHECK);
         showValues.setText("Show values");
         showValues.setSelection(true);
@@ -108,6 +109,14 @@ final class ConfigPanel implements Notifier {
         table.setLinesVisible(true);
         table.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
         viewer.setContentProvider(ArrayContentProvider.getInstance());
+        // The last column (VALUE) takes whatever width is left.
+        table.addListener(SWT.Resize, e -> {
+            int used = 0;
+            int last = table.getColumnCount() - 1;
+            for (int i = 0; i < last; i++) used += table.getColumn(i).getWidth();
+            int free = table.getClientArea().width - used;
+            if (last >= 0 && free > 200) table.getColumn(last).setWidth(free);
+        });
         int[] widths = {280, 190, 100, 420};
         for (int i = 0; i < COLUMNS.length; i++) {
             int index = i;
@@ -344,5 +353,13 @@ final class ConfigPanel implements Notifier {
         } catch (Exception e) {
             MessageDialog.openError(shell(), Plugin.TITLE, Errors.text(e));
         }
+    }
+
+    /** Opens the plugin's preference pages (values source, repository and target). */
+    private void openSettings() {
+        org.eclipse.ui.dialogs.PreferencesUtil.createPreferenceDialogOn(
+                root.getShell(), "com.optona.configmanagement.eclipse.preferences",
+                new String[] {"com.optona.configmanagement.eclipse.preferences",
+                        "com.optona.configmanagement.eclipse.preferences.repo"}, null).open();
     }
 }

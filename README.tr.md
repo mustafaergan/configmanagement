@@ -9,7 +9,7 @@ Kaynak depo yalnızca okunur; yazma hedefi deponun içinde olamaz.
 
 [English](README.md)
 
-[▶ Tanıtım videosu (1:30)](https://mustafaergan.github.io/configmanagement/tr.html)
+[▶ Tanıtım videosu (1:59)](https://mustafaergan.github.io/configmanagement/tr.html)
 
 ![Her ayar kaynağıyla birlikte](docs/screenshots/1-resolved.png)
 
@@ -24,6 +24,9 @@ Hiçbir şey koda gömülü değildir: kök klasör, hariç klasörler, hedef yo
 ## Özellikler
 
 - **Kasaya tek istek** — farklı yer tutucuların hepsi tek GET ile çözülür, ayarlanabilir süre önbellekte tutulur.
+- **Elle değer** — kasa yoksa *Manual JSON* seçip `{"DB_PASSWORD": "gizli"}` gibi bir JSON yapıştırın; yer
+  tutucular oradan dolar. JSON ayar dosyasında değil, IDE'nin parola deposunda saklanır. Komut satırında
+  `--values <dosya.json>`.
 - **Korumalı dosyalar** — korumalı dosya hiç açılmaz, hiç yazılmaz; elle düzenlediğiniz yerel dosyalar korunur.
 - **Ezmeler** — tablodan ya da `KEY=VALUE` dosyasından anahtar bazlı ezme; bilinmeyen anahtar sessizce eklenmez,
   uyarı verilir.
@@ -35,7 +38,8 @@ Hiçbir şey koda gömülü değildir: kök klasör, hariç klasörler, hedef yo
 - **Çalıştırma yapılandırmaları** — program argümanlarına `--config dev` ya da `--config dev:dev02` ekleyin
   (isteğe bağlı `--no-pam`, `--refresh`). Config yazılır, `-D<özellik>=<uygulama klasörü>` eklenir ve bu argümanlar
   uygulamaya geçmeden temizlenir.
-- **Branch** — fetch, aramalı listeden branch seçimi ve iki branch arasında değişen ayarların listesi.
+- **Branch** — *Refresh / Branch…* fetch yapar, aramalı listeden branch seçtirir, seçileni çeker (yalnızca
+  fast-forward) ve değişen ayarları listeler. Bulunduğunuz branch'i seçerseniz yalnızca son commit'ler çekilir.
 
 Öncelik: korumalı dosya (hiç açılmaz) → depo değeri → kasa → ezme tablosu → ezme dosyası.
 
@@ -67,6 +71,10 @@ Kurulum: *Settings | Plugins | ⚙ | Install Plugin from Disk…* ile zip dosyas
 ![İki branch arasında değişen ayarlar](docs/screenshots/4-branch-settings-diff.png)
 
 ![Depo, hedef, korumalı dosyalar ve ezmeler](docs/screenshots/5-settings.png)
+
+![Kasa yerine elle girilen JSON değerleri](docs/screenshots/6-manual-json.png)
+
+![Bulunulan branch çekilince değişen ayarlar](docs/screenshots/7-pull-settings-diff.png)
 
 ## Lisans
 

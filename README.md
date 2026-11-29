@@ -9,7 +9,7 @@ The source repository is only ever read; the write target cannot be inside it.
 
 [Türkçe](README.tr.md)
 
-[▶ Watch the walkthrough (1:30)](https://mustafaergan.github.io/configmanagement/)
+[▶ Watch the walkthrough (1:59)](https://mustafaergan.github.io/configmanagement/)
 
 ![Every setting with its source](docs/screenshots/1-resolved.png)
 
@@ -24,6 +24,9 @@ Nothing is hard-coded: root folder, excluded folders, target path and the JVM pr
 ## Features
 
 - **One vault request** — every distinct placeholder is resolved from a single GET, cached for a configurable time.
+- **Manual values** — no vault at hand? Choose *Manual JSON* and paste a JSON object such as
+  `{"DB_PASSWORD": "secret"}`; placeholders are filled from it instead. The JSON is kept in the IDE password store,
+  not in a settings file. On the command line use `--values <file.json>`.
 - **Protected files** — a protected file is never opened and never written, so hand-edited local files survive.
 - **Overrides** — key-level overrides from a table or a `KEY=VALUE` file; unknown keys produce a warning instead of
   being added silently.
@@ -36,7 +39,8 @@ Nothing is hard-coded: root folder, excluded folders, target path and the JVM pr
 - **Run configurations** — add `--config dev` or `--config dev:dev02` to the program arguments (optional
   `--no-pam`, `--refresh`). The config is written, `-D<property>=<application folder>` is added and the arguments
   are removed before they reach the application.
-- **Branches** — fetch, pick a branch from a searchable list and see which settings changed between the two.
+- **Branches** — *Refresh / Branch…* fetches, lets you pick a branch from a searchable list, pulls it
+  (fast-forward only) and shows which settings changed. Pick the current branch to just pull the latest commits.
 
 Precedence: protected file (never opened) → repository value → vault → override table → overrides file.
 
@@ -83,6 +87,10 @@ Run `mydebug-config --root <root> --help` for all options.
 ![Settings that changed between two branches](docs/screenshots/4-branch-settings-diff.png)
 
 ![Repository, target, protected files and overrides](docs/screenshots/5-settings.png)
+
+![Manual JSON values instead of the vault](docs/screenshots/6-manual-json.png)
+
+![Settings changed by pulling the current branch](docs/screenshots/7-pull-settings-diff.png)
 
 ## License
 

@@ -69,7 +69,8 @@ object Substitutor {
 
 object Overrides {
     private fun keyRegex(key: String) =
-        Regex("(?m)^([ \\t]*" + Regex.escape(key) + "[ \\t]*=)[^\\r\\n]*")
+        // Not (?m)^: in the ISO-8859-1 view byte 0x85 (part of many UTF-8 letters) is U+0085, which Java treats as a line break.
+        Regex("(?:\\A|(?<=[\\r\\n]))([ \\t]*" + Regex.escape(key) + "[ \\t]*=)[^\\r\\n]*")
 
     /** Overrides the value of KEY=... lines; the line ending (including \r) is preserved. Returns the new text + the number of overridden lines. */
     fun apply(raw: String, key: String, value: String): Pair<String, Int> {
@@ -104,7 +105,8 @@ object Overrides {
 }
 
 object KeyValues {
-    private val LINE = Regex("""^[ \t]*([A-Za-z0-9_.\-]+)[ \t]*=(.*)$""")
+    // [^\r\n]* rather than .* for the same reason: "." stops at U+0085 (byte 0x85).
+    private val LINE = Regex("""\A[ \t]*([A-Za-z0-9_.\-]+)[ \t]*=([^\r\n]*)\z""")
 
     /** The KEY=VALUE lines in the text (in order). */
     fun parse(raw: String): List<Pair<String, String>> =

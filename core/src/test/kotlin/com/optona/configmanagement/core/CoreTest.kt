@@ -403,4 +403,14 @@ class CoreTest {
         assertEquals("2", String(Files.readAllBytes(b.resolve("f.txt"))))
         assertFalse(client.fastForward())
     }
+
+    @Test
+    fun `byte 0x85 inside a UTF-8 letter is not treated as a line break`() {
+        // "ą" is C4 85 in UTF-8; in the ISO-8859-1 view the second byte is U+0085.
+        val raw = "TITLE=Za\u00C4\u0085 X=1\r\nX=2\r\n"
+        assertEquals(listOf("TITLE" to "Za\u00C4\u0085 X=1", "X" to "2"), KeyValues.parse(raw))
+        val (text, count) = Overrides.apply(raw, "X", "9")
+        assertEquals("TITLE=Za\u00C4\u0085 X=1\r\nX=9\r\n", text)
+        assertEquals(1, count)
+    }
 }

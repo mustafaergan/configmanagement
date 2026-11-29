@@ -34,7 +34,7 @@
 
     <runConfigurationExtension implementation="com.optona.configmanagement.ConfigRunExtension"/>
 
-    <toolWindow id="MyDebug Config" anchor="bottom"
+    <toolWindow id="MyDebug Config" anchor="bottom" icon="/icons/configManagement.svg"
                 factoryClass="com.optona.configmanagement.ConfigToolWindowFactory"/>
 
     <notificationGroup id="MyDebug Config Management" displayType="BALLOON"/>

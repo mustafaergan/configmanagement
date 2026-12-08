@@ -19,6 +19,7 @@ import com.optona.configmanagement.core.ResolveRequest
 import com.optona.configmanagement.core.SecretCache
 import com.optona.configmanagement.core.WriteReport
 import java.nio.file.Files
+import java.nio.file.InvalidPathException
 import java.nio.file.Path
 import java.nio.file.Paths
 
@@ -46,7 +47,7 @@ class ConfigService(private val project: Project) {
     fun rootPath(): Path {
         val r = settings.effectiveRoot.trim()
         if (r.isEmpty()) throw ConfigException("Root folder is not set. Settings | Tools | MyDebug Config Management | Repository and Target.")
-        return Paths.get(r)
+        return path(r, "Root folder")
     }
 
     fun layout(): RepoLayout {
@@ -58,8 +59,8 @@ class ConfigService(private val project: Project) {
     fun targetDir(): Path {
         val s = settings
         if (s.appDir.isBlank()) throw ConfigException("Target (application folder) is not set. Settings | Tools | MyDebug Config Management | Repository and Target.")
-        val base = Paths.get(s.appDir.trim())
-        return if (s.subPath.isBlank()) base else base.resolve(s.subPath.trim())
+        val base = path(s.appDir.trim(), "Application folder")
+        return if (s.subPath.isBlank()) base else base.resolve(path(s.subPath.trim(), "Config sub-path"))
     }
 
     fun git(): GitClient = GitClient(rootPath())
@@ -75,7 +76,7 @@ class ConfigService(private val project: Project) {
         val extraWarnings = ArrayList<String>()
         var local: Map<String, String> = emptyMap()
         if (s.overridesFile.isNotBlank()) {
-            val f = Paths.get(s.overridesFile.trim())
+            val f = path(s.overridesFile.trim(), "Overrides file")
             if (Files.isRegularFile(f)) local = Overrides.parseProperties(Files.readAllBytes(f).toString(Charsets.UTF_8))
             else extraWarnings += "Overrides file not found: $f"
         }
@@ -104,6 +105,13 @@ class ConfigService(private val project: Project) {
     fun notify(text: String, type: NotificationType = NotificationType.INFORMATION) {
         NotificationGroupManager.getInstance().getNotificationGroup("MyDebug Config Management")
             .createNotification("MyDebug Config Management", text, type).notify(project)
+    }
+
+    /** An invalid path in the settings (for example a stray quote) is reported like any other settings error. */
+    private fun path(text: String, what: String): Path = try {
+        Paths.get(text)
+    } catch (e: InvalidPathException) {
+        throw ConfigException("$what is not a valid path: $text")
     }
 
     companion object {

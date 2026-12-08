@@ -413,4 +413,21 @@ class CoreTest {
         assertEquals("TITLE=Za\u00C4\u0085 X=1\r\nX=9\r\n", text)
         assertEquals(1, count)
     }
+
+    @Test
+    fun `a UTF-8 byte order mark does not hide the first key`() {
+        val raw = "\u00EF\u00BB\u00BFA=1\r\nB=2\r\n"
+        assertEquals(listOf("A" to "1", "B" to "2"), KeyValues.parse(raw))
+        val (text, count) = Overrides.apply(raw, "A", "9")
+        assertEquals("\u00EF\u00BB\u00BFA=9\r\nB=2\r\n", text)
+        assertEquals(1, count)
+    }
+
+    @Test
+    fun `CLI rejects an unknown flag and a missing value`() {
+        val e1 = assertThrows(ConfigException::class.java) { runCli(listOf("--root", "x", "--dryrun"), StringBuilder()) }
+        assertEquals("Unknown argument: --dryrun", e1.message)
+        val e2 = assertThrows(ConfigException::class.java) { runCli(listOf("--root", "x", "--env"), StringBuilder()) }
+        assertEquals("Missing value for --env", e2.message)
+    }
 }

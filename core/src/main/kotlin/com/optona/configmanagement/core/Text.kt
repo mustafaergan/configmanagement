@@ -9,6 +9,9 @@ fun String.rawBytes(): ByteArray = toByteArray(Charsets.ISO_8859_1)
 fun encodeValue(v: String): String = String(v.toByteArray(Charsets.UTF_8), Charsets.ISO_8859_1)
 fun decodeValue(raw: String): String = String(raw.toByteArray(Charsets.ISO_8859_1), Charsets.UTF_8)
 
+/** The UTF-8 byte order mark (EF BB BF) in the ISO-8859-1 view. */
+private const val BOM = "ï»¿"
+
 object Placeholders {
     /** Only the {{KEY}} form without spaces. */
     val REGEX = Regex("""\{\{([A-Za-z0-9_]+)\}\}""")
@@ -70,7 +73,8 @@ object Substitutor {
 object Overrides {
     private fun keyRegex(key: String) =
         // Not (?m)^: in the ISO-8859-1 view byte 0x85 (part of many UTF-8 letters) is U+0085, which Java treats as a line break.
-        Regex("(?:\\A|(?<=[\\r\\n]))([ \\t]*" + Regex.escape(key) + "[ \\t]*=)[^\\r\\n]*")
+        // Group 1 keeps a UTF-8 byte order mark at the start of the file, so the first line is found as well.
+        Regex("(\\A(?:$BOM)?|(?<=[\\r\\n]))([ \\t]*" + Regex.escape(key) + "[ \\t]*=)[^\\r\\n]*")
 
     /** Overrides the value of KEY=... lines; the line ending (including \r) is preserved. Returns the new text + the number of overridden lines. */
     fun apply(raw: String, key: String, value: String): Pair<String, Int> {
@@ -78,7 +82,7 @@ object Overrides {
         val enc = encodeValue(value)
         val out = keyRegex(key).replace(raw) { m ->
             n++
-            m.groupValues[1] + enc
+            m.groupValues[1] + m.groupValues[2] + enc
         }
         return out to n
     }
@@ -106,7 +110,8 @@ object Overrides {
 
 object KeyValues {
     // [^\r\n]* rather than .* for the same reason: "." stops at U+0085 (byte 0x85).
-    private val LINE = Regex("""\A[ \t]*([A-Za-z0-9_.\-]+)[ \t]*=([^\r\n]*)\z""")
+    // A UTF-8 byte order mark before the first key is skipped.
+    private val LINE = Regex("""\A(?:$BOM)?[ \t]*([A-Za-z0-9_.\-]+)[ \t]*=([^\r\n]*)\z""")
 
     /** The KEY=VALUE lines in the text (in order). */
     fun parse(raw: String): List<Pair<String, String>> =

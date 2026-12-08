@@ -77,13 +77,16 @@ fun runCli(args: List<String>, out: Appendable = System.out): Int {
         "--root", "--env", "--instance", "--appdir", "--subpath", "--exclude", "--common", "--pam-url",
         "--data-field", "--truststore", "--truststore-pass", "--protect", "--overrides", "--values",
     )
+    // A mistyped flag (for example --dryrun) must not be ignored: the files would be written.
+    val known = setOf("--help", "--list", "--no-pam", "--add-missing", "--no-backup", "--dry-run")
     var i = 0
     while (i < args.size) {
         val a = args[i]
         when {
             a == "--set" && i + 1 < args.size -> sets += args[++i]
             a in valued && i + 1 < args.size -> opts[a] = args[++i]
-            a.startsWith("--") -> flags += a
+            a == "--set" || a in valued -> throw ConfigException("Missing value for $a")
+            a in known -> flags += a
             else -> throw ConfigException("Unknown argument: $a")
         }
         i++

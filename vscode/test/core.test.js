@@ -616,3 +616,14 @@ test('HTTPS: an unknown certificate is refused, a PEM truststore makes it truste
         await new Promise(r => server.close(r));
     }
 });
+
+test('a UTF-8 byte order mark does not hide the first key', () => {
+    const raw = 'ï»¿A=1\r\nB=2\r\n';
+    assert.deepEqual(core.parseKeyValues(raw), [['A', '1'], ['B', '2']]);
+    assert.deepEqual(core.applyOverride(raw, 'A', '9'), { text: 'ï»¿A=9\r\nB=2\r\n', count: 1 });
+});
+
+test('CLI rejects an unknown flag and a missing value', async () => {
+    await assert.rejects(core.runCli(['--root', 'x', '--dryrun'], () => {}), { message: 'Unknown argument: --dryrun' });
+    await assert.rejects(core.runCli(['--root', 'x', '--env'], () => {}), { message: 'Missing value for --env' });
+});

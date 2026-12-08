@@ -50,6 +50,9 @@ object BranchFlow {
                     error = e.message
                 } catch (e: GitException) {
                     error = e.message
+                } catch (e: java.io.IOException) {
+                    // For example the clone location cannot be created.
+                    error = "Could not prepare the clone location: ${e.message}"
                 }
             }
 

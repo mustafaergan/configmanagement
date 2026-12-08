@@ -77,6 +77,9 @@ const VALUED = new Set([
     '--data-field', '--truststore', '--protect', '--overrides', '--values',
 ]);
 
+/** A mistyped flag (for example --dryrun) must not be ignored: the files would be written. */
+const FLAGS = new Set(['--help', '--list', '--no-pam', '--add-missing', '--no-backup', '--dry-run']);
+
 /** The command line of the core: `node out/core/cli.js --root <root> --list`. */
 export async function runCli(args: readonly string[], out: (text: string) => void = t => process.stdout.write(t)): Promise<number> {
     const opts = new Map<string, string>();
@@ -87,7 +90,8 @@ export async function runCli(args: readonly string[], out: (text: string) => voi
         const a = args[i];
         if (a === '--set' && i + 1 < args.length) sets.push(args[++i]);
         else if (VALUED.has(a) && i + 1 < args.length) opts.set(a, args[++i]);
-        else if (a.startsWith('--')) flags.add(a);
+        else if (a === '--set' || VALUED.has(a)) throw new ConfigException(`Missing value for ${a}`);
+        else if (FLAGS.has(a)) flags.add(a);
         else throw new ConfigException(`Unknown argument: ${a}`);
         i++;
     }

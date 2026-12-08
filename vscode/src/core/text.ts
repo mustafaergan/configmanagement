@@ -21,6 +21,9 @@ export function decodeValue(rawText: string): string {
     return Buffer.from(rawText, 'latin1').toString('utf8');
 }
 
+/** The UTF-8 byte order mark (EF BB BF) in the byte view, as a regular expression. */
+const BOM = '\\u00EF\\u00BB\\u00BF';
+
 /** Only the {{KEY}} form without spaces. */
 const PLACEHOLDER = '\\{\\{([A-Za-z0-9_]+)\\}\\}';
 
@@ -90,7 +93,8 @@ export function substitute(rawText: string, secrets: ReadonlyMap<string, string>
 function keyRegex(key: string): RegExp {
     // Line starts are found by hand (after \n or \r) instead of the "m" flag, which would also treat
     // U+2028 / U+2029 as line breaks; in the byte view only CR and LF are line terminators.
-    return new RegExp('(^|[\\r\\n])([ \\t]*' + escapeRegex(key) + '[ \\t]*=)[^\\r\\n]*', 'g');
+    // The first group keeps a UTF-8 byte order mark at the start of the file, so the first line is found as well.
+    return new RegExp('(^(?:' + BOM + ')?|[\\r\\n])([ \\t]*' + escapeRegex(key) + '[ \\t]*=)[^\\r\\n]*', 'g');
 }
 
 /** Overrides the value of KEY=... lines; the line ending (including \r) is preserved. Returns the new text + the number of overridden lines. */
@@ -125,7 +129,8 @@ export function parseProperties(text: string): Map<string, string> {
     return map;
 }
 
-const KEY_VALUE_LINE = /^[ \t]*([A-Za-z0-9_.\-]+)[ \t]*=([^\r\n]*)$/;
+// A UTF-8 byte order mark before the first key is skipped.
+const KEY_VALUE_LINE = /^(?:ï»¿)?[ \t]*([A-Za-z0-9_.\-]+)[ \t]*=([^\r\n]*)$/;
 
 /** The KEY=VALUE lines in the text (in order). */
 export function parseKeyValues(rawText: string): Array<[string, string]> {

@@ -2,7 +2,7 @@
   "name": "mydebug-config-management",
   "displayName": "MyDebug Config Management",
   "description": "Pick an environment and an instance from a config repository, fill {{KEY}} placeholders from a PAM vault or manual values, preview and write the result to a target folder.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "optona",
   "license": "Apache-2.0",
   "icon": "images/icon.png",

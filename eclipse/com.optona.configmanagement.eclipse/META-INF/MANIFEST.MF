@@ -2,13 +2,13 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: MyDebug Config Management
 Bundle-SymbolicName: com.optona.configmanagement.eclipse;singleton:=true
-Bundle-Version: 0.2.0.qualifier
+Bundle-Version: 0.2.1.qualifier
 Bundle-Vendor: Optona
 Bundle-RequiredExecutionEnvironment: JavaSE-21
 Automatic-Module-Name: com.optona.configmanagement.eclipse
 Bundle-ActivationPolicy: lazy
 Bundle-ClassPath: .,
- lib/configmanagement-core-0.2.1.jar,
+ lib/configmanagement-core-0.2.2.jar,
  lib/kotlin-stdlib.jar,
  lib/gson.jar
 Require-Bundle: org.eclipse.core.runtime,

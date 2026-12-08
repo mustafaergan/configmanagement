@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Fixed: the first key of a file starting with a UTF-8 BOM was not recognised.
+- CLI: unknown arguments and options without a value are rejected.
+
 ## 0.2.0
 
 - First VS Code release, matching version 0.2.0 of the IntelliJ IDEA plugin: environment / instance selection,
